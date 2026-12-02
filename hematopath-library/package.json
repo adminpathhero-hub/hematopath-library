@@ -11,5 +11,9 @@
   },
   "dependencies": {
     "astro": "^5.2.0"
+  },
+  "overrides": {
+    "@babel/helper-string-parser": "^7.25.0",
+    "@babel/helper-validator-identifier": "^7.25.0"
   }
 }
