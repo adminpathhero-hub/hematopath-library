@@ -461,9 +461,173 @@ main {
   padding: 24px 0;
 }
 
+/* ---------- curriculum ---------- */
+
+.level {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.level-c {
+  background: #e8f4ec;
+  color: #1f6b3a;
+}
+
+.level-ar {
+  background: #e9f0fb;
+  color: #1f4b8f;
+}
+
+.level-f {
+  background: #f3ecf9;
+  color: #5b2d8e;
+}
+
+.level-legend {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin: 28px 0 8px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.outline-index {
+  border-top: 1px solid var(--line);
+}
+
+.outline-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+}
+
+.outline-row:hover {
+  background: #f7f5f1;
+}
+
+.outline-row > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.outline-row h3 {
+  margin: 0 0 3px;
+  font-size: 1.02rem;
+}
+
+.outline-row p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.level-bar {
+  display: flex;
+  width: 140px;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #eeeae4;
+  flex-shrink: 0;
+}
+
+.seg {
+  display: block;
+  height: 100%;
+}
+
+.seg-c {
+  background: #4f9a6a;
+}
+
+.seg-ar {
+  background: #4a7bc4;
+}
+
+.seg-f {
+  background: #8a5cc0;
+}
+
+.outline-topic {
+  margin-bottom: 40px;
+}
+
+.outline-topic h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.25rem;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.outline-sub {
+  margin: 0 0 14px 2px;
+}
+
+.outline-sub h3 {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+
+.outline-sub ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.outline-sub li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px dotted #e8e4de;
+  font-size: 0.94rem;
+}
+
+.outline-sub li:last-child {
+  border-bottom: 0;
+}
+
 @media (max-width: 640px) {
   body {
     font-size: 16px;
+  }
+
+  .level-bar {
+    width: 70px;
+  }
+
+  .outline-row {
+    gap: 12px;
   }
 
   main {

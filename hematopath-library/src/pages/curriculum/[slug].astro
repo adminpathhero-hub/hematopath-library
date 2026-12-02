@@ -1,0 +1,67 @@
+---
+import { curriculum, flattenCategory, slugify, LEVEL_LABELS } from '../../data/curriculum';
+import type { Leaf } from '../../data/curriculum';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return curriculum.map((cat) => ({
+    params: { slug: slugify(cat.category) },
+    props: { cat },
+  }));
+}
+
+const { cat } = Astro.props;
+const items = flattenCategory(cat);
+
+// Group leaves by subtopic so the outline renders as a real hierarchy.
+const groups = cat.topics.map((t) => {
+  if (t.leaves.length === 0) {
+    return { topic: t.topic, level: t.level, groups: [] as Array<{ name: string; leaves: Leaf[] }> };
+  }
+  const bySubtopic = new Map<string, Leaf[]>();
+  for (const leaf of t.leaves) {
+    const key = leaf.subtopic ?? '';
+    if (!bySubtopic.has(key)) bySubtopic.set(key, []);
+    bySubtopic.get(key)!.push(leaf);
+  }
+  return {
+    topic: t.topic,
+    level: undefined,
+    groups: Array.from(bySubtopic.entries()).map(([name, leaves]) => ({ name, leaves })),
+  };
+});
+---
+
+<BaseLayout title={`${cat.category} — Curriculum`} description={`Learning objectives for ${cat.category}.`}>
+  <p class="eyebrow"><a href="/curriculum/">Curriculum</a></p>
+  <h1>{cat.category}</h1>
+  <p class="lede">{items.length} learning objectives across {cat.topics.length} topics.</p>
+
+  <div class="outline">
+    {
+      groups.map((g) => (
+        <section class="outline-topic">
+          <h2>
+            {g.topic}
+            {g.level && <span class={`level level-${g.level.toLowerCase()}`}>{g.level}</span>}
+          </h2>
+          {g.groups.map((sub) => (
+            <div class="outline-sub">
+              {sub.name && <h3>{sub.name}</h3>}
+              <ul>
+                {sub.leaves.map((leaf) => (
+                  <li>
+                    <span>{leaf.detail ?? leaf.subtopic ?? g.topic}</span>
+                    <span class={`level level-${leaf.level.toLowerCase()}`} title={LEVEL_LABELS[leaf.level]}>
+                      {leaf.level}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>

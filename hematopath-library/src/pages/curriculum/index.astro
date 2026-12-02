@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { curriculum, flattenCategory, levelCounts, slugify, LEVEL_LABELS } from '../../data/curriculum';
+
+const total = levelCounts.C + levelCounts.AR + levelCounts.F;
+
+const rows = curriculum.map((cat) => {
+  const items = flattenCategory(cat);
+  return {
+    category: cat.category,
+    slug: slugify(cat.category),
+    topics: cat.topics.length,
+    items: items.length,
+    c: items.filter((i) => i.level === 'C').length,
+    ar: items.filter((i) => i.level === 'AR').length,
+    f: items.filter((i) => i.level === 'F').length,
+  };
+});
+---
+
+<BaseLayout title="Curriculum — Hematopath Library">
+  <p class="eyebrow">Curriculum</p>
+  <h1>Hematopathology curriculum map</h1>
+  <p class="lede">
+    {total} learning objectives across {curriculum.length} categories, each tagged with a
+    knowledge level. Use it to see what a rotation is expected to cover and where the gaps in
+    your own reading are.
+  </p>
+
+  <div class="level-legend">
+    {
+      (Object.keys(LEVEL_LABELS) as Array<keyof typeof LEVEL_LABELS>).map((lvl) => (
+        <div class="legend-item">
+          <span class={`level level-${lvl.toLowerCase()}`}>{lvl}</span>
+          <span>
+            {LEVEL_LABELS[lvl]} — {levelCounts[lvl]} objectives
+          </span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="section-head">
+    <h2>Categories</h2>
+  </div>
+
+  <div class="outline-index">
+    {
+      rows.map((r) => (
+        <a class="outline-row" href={`/curriculum/${r.slug}/`}>
+          <div>
+            <h3>{r.category}</h3>
+            <p>
+              {r.topics} topics · {r.items} objectives
+            </p>
+          </div>
+          <div class="level-bar" aria-label="Level distribution">
+            {r.c > 0 && <span class="seg seg-c" style={`flex:${r.c}`} title={`${r.c} competent`} />}
+            {r.ar > 0 && <span class="seg seg-ar" style={`flex:${r.ar}`} title={`${r.ar} advanced resident`} />}
+            {r.f > 0 && <span class="seg seg-f" style={`flex:${r.f}`} title={`${r.f} fellow`} />}
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>
