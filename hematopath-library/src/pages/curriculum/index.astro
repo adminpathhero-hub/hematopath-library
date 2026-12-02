@@ -4,6 +4,8 @@ import { curriculum, flattenCategory, levelCounts, slugify, LEVEL_LABELS } from 
 
 const total = levelCounts.C + levelCounts.AR + levelCounts.F;
 
+const levels = Object.keys(LEVEL_LABELS) as Array<keyof typeof LEVEL_LABELS>;
+
 const rows = curriculum.map((cat) => {
   const items = flattenCategory(cat);
   return {
@@ -29,7 +31,7 @@ const rows = curriculum.map((cat) => {
 
   <div class="level-legend">
     {
-      (Object.keys(LEVEL_LABELS) as Array<keyof typeof LEVEL_LABELS>).map((lvl) => (
+      levels.map((lvl) => (
         <div class="legend-item">
           <span class={`level level-${lvl.toLowerCase()}`}>{lvl}</span>
           <span>
