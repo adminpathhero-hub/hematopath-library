@@ -1,0 +1,95 @@
+---
+import { getCollection, render } from 'astro:content';
+import { allLeaves, LEVEL_LABELS, slugify } from '../../data/curriculum';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReviewBanner from '../../components/ReviewBanner.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('topics');
+  const byId = new Map(entries.map((e) => [e.id, e]));
+
+  return allLeaves.map((leaf) => {
+    const id = `${leaf.categorySlug}/${leaf.slug}`;
+    return {
+      params: { slug: id },
+      props: { leaf, entry: byId.get(id) ?? null },
+    };
+  });
+}
+
+const { leaf, entry } = Astro.props;
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+
+const siblings = allLeaves.filter(
+  (l) => l.categorySlug === leaf.categorySlug && l.topic === leaf.topic && l.path !== leaf.path
+);
+
+const searchHref = `/search/?q=${encodeURIComponent(leaf.name)}`;
+---
+
+<BaseLayout title={`${leaf.name} — ${leaf.category}`} description={`${leaf.name}: curriculum objective in ${leaf.category}.`}>
+  <article class="article">
+    <header class="article-header">
+      <p class="eyebrow">
+        <a href={`/curriculum/${leaf.categorySlug}/`}>{leaf.category}</a>
+      </p>
+      <h1>{leaf.name}</h1>
+      <div class="meta">
+        <span class={`level level-${leaf.level.toLowerCase()}`}>{leaf.level}</span>
+        <span>{LEVEL_LABELS[leaf.level]}</span>
+        {leaf.subtopic && leaf.detail && <span>{leaf.subtopic}</span>}
+        <span>{leaf.topic}</span>
+      </div>
+    </header>
+
+    {
+      entry ? (
+        <>
+          <ReviewBanner status={entry.data.reviewStatus} reviewers={entry.data.reviewers} />
+          <div class="article-body">{Content && <Content />}</div>
+        </>
+      ) : (
+        <div class="notice">
+          <strong>No teaching content for this objective yet.</strong> The page exists so the
+          curriculum map has somewhere to link. To fill it, create{' '}
+          <code>src/content/topics/{leaf.categorySlug}/{leaf.slug}.md</code> — it will render here
+          automatically.
+        </div>
+      )
+    }
+
+    {
+      !entry && (
+        <div class="article-body">
+          <h2>What belongs on this page</h2>
+          <ul>
+            <li>An approach you can apply to an unfamiliar specimen, not a list of entities.</li>
+            <li>The morphologic findings and the ancillary studies that confirm them.</li>
+            <li>What the differential includes, and how to separate the look-alikes.</li>
+            <li>Common traps, and the findings that change urgency.</li>
+          </ul>
+          <p>
+            <a href={searchHref}>Search the library for “{leaf.name}” →</a>
+          </p>
+        </div>
+      )
+    }
+
+    {
+      siblings.length > 0 && (
+        <>
+          <h2>Other objectives in {leaf.topic}</h2>
+          <ul>
+            {siblings.map((s) => (
+              <li>
+                <a href={s.path}>{s.name}</a>{' '}
+                <span class={`level level-${s.level.toLowerCase()}`}>{s.level}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </article>
+</BaseLayout>

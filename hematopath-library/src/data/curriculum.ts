@@ -532,6 +532,74 @@ export const allItems = curriculum.flatMap((c) =>
   flattenCategory(c).map((i) => ({ ...i, category: c.category }))
 );
 
+export interface LeafItem {
+  key: string;
+  category: string;
+  categorySlug: string;
+  topic: string;
+  subtopic?: string;
+  detail?: string;
+  level: Level;
+  /** The most granular label available — what the link text shows. */
+  name: string;
+  slug: string;
+  /** Site path for this objective's content page. */
+  path: string;
+}
+
+export function leafKey(category: string, topic: string, subtopic?: string, detail?: string) {
+  return [category, topic, subtopic ?? '', detail ?? ''].join('|');
+}
+
+/**
+ * Every objective, flattened and given a stable URL.
+ *
+ * The link target is always the most granular level available: detail if present,
+ * otherwise sub-topic, otherwise topic. The category is part of the path because
+ * names repeat across categories ("Plasma Cells" appears twice, "Infectious
+ * Mononucleosis" twice) and a flat slug would collide.
+ */
+export const allLeaves: LeafItem[] = (() => {
+  const seen = new Map<string, number>();
+  const out: LeafItem[] = [];
+
+  for (const cat of curriculum) {
+    const categorySlug = slugify(cat.category);
+    for (const t of cat.topics) {
+      const rows =
+        t.leaves.length === 0
+          ? [{ subtopic: undefined, detail: undefined, level: t.level ?? ('C' as Level) }]
+          : t.leaves;
+
+      for (const row of rows) {
+        const name = row.detail ?? row.subtopic ?? t.topic;
+        const base = slugify(name);
+        const path = `/topics/${categorySlug}/${base}/`;
+        const count = seen.get(path) ?? 0;
+        seen.set(path, count + 1);
+        const slug = count === 0 ? base : `${base}-${count + 1}`;
+
+        out.push({
+          key: leafKey(cat.category, t.topic, row.subtopic, row.detail),
+          category: cat.category,
+          categorySlug,
+          topic: t.topic,
+          subtopic: row.subtopic,
+          detail: row.detail,
+          level: row.level,
+          name,
+          slug,
+          path: `/topics/${categorySlug}/${slug}/`,
+        });
+      }
+    }
+  }
+
+  return out;
+})();
+
+export const leavesByKey = new Map(allLeaves.map((l) => [l.key, l]));
+
 export const levelCounts = allItems.reduce<Record<Level, number>>(
   (acc, i) => {
     acc[i.level] += 1;

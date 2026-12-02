@@ -41,4 +41,12 @@ const reviews = defineCollection({
   }),
 });
 
-export const collections = { cases, atlas, reviews };
+const topics = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/topics' }),
+  schema: base.extend({
+    /** Optional: the curriculum objective this page expands on. */
+    objective: z.string().optional(),
+  }),
+});
+
+export const collections = { cases, atlas, reviews, topics };

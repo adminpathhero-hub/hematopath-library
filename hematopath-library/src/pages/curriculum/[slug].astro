@@ -1,5 +1,5 @@
 ---
-import { curriculum, flattenCategory, slugify, LEVEL_LABELS } from '../../data/curriculum';
+import { curriculum, flattenCategory, slugify, LEVEL_LABELS, leavesByKey, leafKey } from '../../data/curriculum';
 import type { Leaf } from '../../data/curriculum';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
@@ -13,10 +13,19 @@ export function getStaticPaths() {
 const { cat } = Astro.props;
 const items = flattenCategory(cat);
 
+function hrefFor(topic: string, subtopic?: string, detail?: string) {
+  return leavesByKey.get(leafKey(cat.category, topic, subtopic, detail))?.path ?? '#';
+}
+
 // Group leaves by subtopic so the outline renders as a real hierarchy.
 const groups = cat.topics.map((t) => {
   if (t.leaves.length === 0) {
-    return { topic: t.topic, level: t.level, groups: [] as Array<{ name: string; leaves: Leaf[] }> };
+    return {
+      topic: t.topic,
+      level: t.level,
+      href: hrefFor(t.topic),
+      groups: [] as Array<{ name: string; leaves: Leaf[] }>,
+    };
   }
   const bySubtopic = new Map<string, Leaf[]>();
   for (const leaf of t.leaves) {
@@ -27,6 +36,7 @@ const groups = cat.topics.map((t) => {
   return {
     topic: t.topic,
     level: undefined,
+    href: undefined as string | undefined,
     groups: Array.from(bySubtopic.entries()).map(([name, leaves]) => ({ name, leaves })),
   };
 });
@@ -42,7 +52,7 @@ const groups = cat.topics.map((t) => {
       groups.map((g) => (
         <section class="outline-topic">
           <h2>
-            {g.topic}
+            {g.href ? <a href={g.href}>{g.topic}</a> : g.topic}
             {g.level && <span class={`level level-${g.level.toLowerCase()}`}>{g.level}</span>}
           </h2>
           {g.groups.map((sub) => (
@@ -51,7 +61,9 @@ const groups = cat.topics.map((t) => {
               <ul>
                 {sub.leaves.map((leaf) => (
                   <li>
-                    <span>{leaf.detail ?? leaf.subtopic ?? g.topic}</span>
+                    <a href={hrefFor(g.topic, leaf.subtopic, leaf.detail)}>
+                      {leaf.detail ?? leaf.subtopic ?? g.topic}
+                    </a>
                     <span class={`level level-${leaf.level.toLowerCase()}`} title={LEVEL_LABELS[leaf.level]}>
                       {leaf.level}
                     </span>
