@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReviewBanner from '../../components/ReviewBanner.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('atlas');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={`${entry.data.title} — Morphology atlas`} description={entry.data.summary}>
+  <article class="article">
+    <header class="article-header">
+      <p class="eyebrow">{entry.data.structure}</p>
+      <h1>{entry.data.title}</h1>
+      <p class="lede">{entry.data.summary}</p>
+      <div class="meta">
+        <span class={`pill ${entry.data.reviewStatus}`}>{entry.data.reviewStatus.replace('-', ' ')}</span>
+        <span>{entry.data.stain}</span>
+        <span>{entry.data.magnification}</span>
+      </div>
+    </header>
+
+    <ReviewBanner status={entry.data.reviewStatus} reviewers={entry.data.reviewers} />
+
+    <figure class="figure">
+      <img src={entry.data.image} alt={entry.data.title} />
+      <figcaption>
+        {entry.data.title} — {entry.data.stain}, {entry.data.magnification}. Replace this
+        placeholder with your own image and update the caption.
+      </figcaption>
+    </figure>
+
+    <div class="article-body">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

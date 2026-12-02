@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Quick reference — Hematopath Library">
+  <p class="eyebrow">Quick reference</p>
+  <h1>Bench-side quick reference</h1>
+  <p class="lede">
+    Short tables you can keep open while working. Deliberately generic — always defer to your
+    institution's protocols and the current WHO/ICC classification.
+  </p>
+
+  <div class="notice">
+    <strong>Placeholder reference tables.</strong> These are structural examples so the page
+    renders. Replace the content with your own verified tables before publishing.
+  </div>
+
+  <h2>Structured morphology description</h2>
+  <p>A consistent order of description makes a smear report reproducible and comparable over time.</p>
+  <table>
+    <thead>
+      <tr><th>Element</th><th>What to state</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Red cells</td><td>Size, chromasia, anisopoikilocytosis, specific shapes, inclusions</td></tr>
+      <tr><td>White cells</td><td>Differential, left shift, toxic change, atypical or blast forms</td></tr>
+      <tr><td>Platelets</td><td>Estimated number, size, granularity, clumping</td></tr>
+      <tr><td>Background</td><td>Rouleaux, agglutination, plasma cell excess, organisms</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Ancillary study selection</h2>
+  <table>
+    <thead>
+      <tr><th>Question</th><th>First-line study</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Is this a clonal B-cell process?</td><td>Flow cytometry (surface light chain restriction)</td></tr>
+      <tr><td>Is this myeloid or lymphoid?</td><td>Flow cytometry plus immunohistochemistry on marrow or tissue</td></tr>
+      <tr><td>Is there a recurrent fusion?</td><td>FISH or molecular panel, guided by morphology and phenotype</td></tr>
+      <tr><td>Is the marrow involved by a non-haematopoietic process?</td><td>Core biopsy with immunohistochemistry; trephine morphology first</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Reporting checklist</h2>
+  <ol>
+    <li>Specimen type, site, and adequacy.</li>
+    <li>Cellularity relative to age, with the reference used.</li>
+    <li>Lineage distribution and any lineage-specific findings.</li>
+    <li>Ancillary results, integrated rather than listed.</li>
+    <li>Integrated diagnosis, with a comment on limitations and recommended next steps.</li>
+  </ol>
+</BaseLayout>

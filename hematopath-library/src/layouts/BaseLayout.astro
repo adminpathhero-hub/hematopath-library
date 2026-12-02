@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'A teaching library of hematopathology cases, morphology, and topic reviews for residents and fellows.' } = Astro.props;
+
+const nav = [
+  { href: '/cases/', label: 'Cases' },
+  { href: '/atlas/', label: 'Atlas' },
+  { href: '/reviews/', label: 'Reviews' },
+  { href: '/reference/', label: 'Quick reference' },
+  { href: '/search/', label: 'Search' },
+  { href: '/about/', label: 'About' },
+];
+
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <span class="dot"></span>
+          Hematopath Library
+          <small>Residents &amp; Fellows</small>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          {nav.map((item) => (
+            <a
+              href={item.href}
+              aria-current={path === item.href || (item.href !== '/' && path.startsWith(item.href)) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          <strong>Hematopath Library</strong> — educational use only. Not a substitute for
+          institutional protocols, current WHO/ICC classification, or attending review.
+        </p>
+        <p>Content status is shown on every entry. Unreviewed material is marked as draft.</p>
+      </div>
+    </footer>
+  </body>
+</html>

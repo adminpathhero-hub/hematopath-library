@@ -1,0 +1,22 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  summary: string;
+  category?: string;
+  status?: 'draft' | 'in-review' | 'approved';
+  meta?: string[];
+}
+
+const { href, title, summary, category, status, meta = [] } = Astro.props;
+---
+
+<a class="card" href={href}>
+  {category && <span class="eyebrow">{category}</span>}
+  <h3>{title}</h3>
+  <p>{summary}</p>
+  <div class="meta">
+    {status && <span class={`pill ${status}`}>{status.replace('-', ' ')}</span>}
+    {meta.map((m) => <span>{m}</span>)}
+  </div>
+</a>

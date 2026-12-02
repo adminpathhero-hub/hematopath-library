@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="About — Hematopath Library">
+  <div class="article">
+    <p class="eyebrow">About</p>
+    <h1>About this library</h1>
+    <p class="lede">
+      A content library for haematopathology education, aimed at residents and fellows on a
+      rotation and at the bench.
+    </p>
+
+    <h2>Editorial model</h2>
+    <p>
+      Every entry carries a review status. New entries default to <strong>draft</strong>, which
+      renders a visible banner and keeps the page out of search engines. A faculty reviewer moves
+      an entry to <strong>in-review</strong> and then <strong>approved</strong>, at which point the
+      banner disappears and the reviewer is credited.
+    </p>
+    <p>
+      This exists so that a trainee can tell, at a glance, whether what they are reading has been
+      signed off — which matters more in pathology education than in most subjects.
+    </p>
+
+    <h2>Adding an entry</h2>
+    <p>Entries are Markdown files in <code>src/content/</code>:</p>
+    <ul>
+      <li><code>cases/</code> — teaching cases, presented before the diagnosis</li>
+      <li><code>atlas/</code> — morphology images with a structured description</li>
+      <li><code>reviews/</code> — framework-first topic reviews</li>
+    </ul>
+    <p>
+      Copy an existing file, change the frontmatter, and write. The filename becomes the URL. No
+      code changes are needed to publish new content.
+    </p>
+
+    <h2>Disclaimer</h2>
+    <p>
+      Educational use only. Nothing here is a substitute for institutional protocols, the current
+      WHO/ICC classification, or attending review of an actual case.
+    </p>
+  </div>
+</BaseLayout>

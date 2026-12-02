@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search — Hematopath Library">
+  <p class="eyebrow">Search</p>
+  <h1>Search the library</h1>
+  <p class="lede">Search titles, summaries, tags, and body text across cases, atlas entries, and reviews.</p>
+
+  <div style="margin-top:28px;max-width:640px;">
+    <input
+      id="q"
+      class="search-input"
+      type="search"
+      placeholder="e.g. ring sideroblast, flow cytometry, thrombocytopenia"
+      autocomplete="off"
+      aria-label="Search the library"
+    />
+  </div>
+
+  <p id="count" class="empty"></p>
+  <div id="results"></div>
+</BaseLayout>
+
+<script>
+  interface Item {
+    title: string;
+    summary: string;
+    category: string;
+    tags: string[];
+    type: string;
+    url: string;
+    body: string;
+  }
+
+  const input = document.getElementById('q') as HTMLInputElement;
+  const results = document.getElementById('results') as HTMLElement;
+  const count = document.getElementById('count') as HTMLElement;
+
+  let items: Item[] = [];
+
+  fetch('/search-index.json')
+    .then((r) => r.json())
+    .then((data: Item[]) => {
+      items = data;
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) {
+        input.value = q;
+        run(q);
+      }
+    });
+
+  function run(query: string) {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      results.innerHTML = '';
+      count.textContent = `${items.length} entries indexed.`;
+      return;
+    }
+
+    const terms = q.split(/\s+/);
+    const scored = items
+      .map((item) => {
+        const title = item.title.toLowerCase();
+        const hay = `${title} ${item.summary} ${item.category} ${item.tags.join(' ')} ${item.body}`.toLowerCase();
+        let score = 0;
+        for (const t of terms) {
+          if (!hay.includes(t)) return { item, score: -1 };
+          if (title.includes(t)) score += 10;
+          if (item.tags.some((tag) => tag.toLowerCase().includes(t))) score += 5;
+          score += 1;
+        }
+        return { item, score };
+      })
+      .filter((r) => r.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    count.textContent = `${scored.length} result${scored.length === 1 ? '' : 's'} for “${query.trim()}”.`;
+
+    results.innerHTML = scored
+      .map(
+        ({ item }) => `
+        <div class="result">
+          <span class="pill">${item.type}</span>
+          <h3><a href="${item.url}">${item.title}</a></h3>
+          <p>${item.summary}</p>
+        </div>`
+      )
+      .join('');
+  }
+
+  input.addEventListener('input', () => run(input.value));
+</script>

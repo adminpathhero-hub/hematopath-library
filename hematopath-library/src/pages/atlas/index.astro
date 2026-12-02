@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entries = (await getCollection('atlas')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+
+<BaseLayout title="Morphology atlas — Hematopath Library">
+  <p class="eyebrow">Morphology atlas</p>
+  <h1>What you are looking at, and what it mimics</h1>
+  <p class="lede">
+    Reference images grouped by lineage. Each entry states the finding, the stain and
+    magnification, and the look-alikes you need to exclude.
+  </p>
+
+  <div class="grid" style="margin-top:36px;">
+    {
+      entries.map((entry) => (
+        <a class="card" href={`/atlas/${entry.id}/`}>
+          <img
+            src={entry.data.image}
+            alt={entry.data.title}
+            style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:6px;"
+          />
+          <span class="eyebrow">{entry.data.structure}</span>
+          <h3>{entry.data.title}</h3>
+          <p>{entry.data.summary}</p>
+          <div class="meta">
+            <span class={`pill ${entry.data.reviewStatus}`}>{entry.data.reviewStatus.replace('-', ' ')}</span>
+            <span>{entry.data.stain}</span>
+            <span>{entry.data.magnification}</span>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>

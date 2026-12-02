@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContentCard from '../../components/ContentCard.astro';
+
+const cases = (await getCollection('cases')).sort((a, b) => b.data.updated - a.data.updated);
+---
+
+<BaseLayout title="Case library — Hematopath Library">
+  <p class="eyebrow">Case library</p>
+  <h1>Teaching cases</h1>
+  <p class="lede">
+    Each case presents the material a resident would actually receive, then stops before the
+    diagnosis so you can commit to a differential first.
+  </p>
+
+  <div class="grid" style="margin-top:36px;">
+    {
+      cases.map((entry) => (
+        <ContentCard
+          href={`/cases/${entry.id}/`}
+          title={entry.data.title}
+          summary={entry.data.summary}
+          category={entry.data.category}
+          status={entry.data.reviewStatus}
+          meta={[
+            entry.data.difficulty,
+            entry.data.updated.toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
+          ]}
+        />
+      ))
+    }
+  </div>
+</BaseLayout>

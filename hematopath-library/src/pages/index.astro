@@ -1,0 +1,116 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentCard from '../components/ContentCard.astro';
+
+const cases = (await getCollection('cases')).sort((a, b) => b.data.updated - a.data.updated);
+const reviews = (await getCollection('reviews')).sort((a, b) => b.data.updated - a.data.updated);
+const atlas = (await getCollection('atlas')).sort((a, b) => b.data.updated - a.data.updated);
+
+const sections = [
+  {
+    href: '/cases/',
+    title: 'Case library',
+    body: 'Work through teaching cases in the same order a sign-out unfolds: history, counts, smear, marrow, ancillary studies, then the differential.',
+    count: cases.length,
+  },
+  {
+    href: '/atlas/',
+    title: 'Morphology atlas',
+    body: 'Reference images of red cell, white cell, and platelet morphology with a structured description of what to look for and what it mimics.',
+    count: atlas.length,
+  },
+  {
+    href: '/reviews/',
+    title: 'Topic reviews',
+    body: 'Framework-first reviews written for trainees: how to approach a category of disease rather than memorising a list of entities.',
+    count: reviews.length,
+  },
+];
+---
+
+<BaseLayout title="Hematopath Library — teaching library for residents and fellows">
+  <section class="hero">
+    <p class="eyebrow">Hematopathology education</p>
+    <h1>A teaching library for residents and fellows.</h1>
+    <p class="lede">
+      Structured cases, a morphology atlas, and framework-first topic reviews. Built to be read
+      during a rotation and returned to at the bench.
+    </p>
+  </section>
+
+  <div class="grid" style="margin-top:40px;">
+    {
+      sections.map((s) => (
+        <a class="card" href={s.href}>
+          <span class="eyebrow">{s.count} entries</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+          <div class="meta"><span>Browse →</span></div>
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="section-head">
+    <h2>Recent cases</h2>
+    <a href="/cases/">All cases →</a>
+  </div>
+  <div class="grid">
+    {
+      cases.slice(0, 3).map((entry) => (
+        <ContentCard
+          href={`/cases/${entry.id}/`}
+          title={entry.data.title}
+          summary={entry.data.summary}
+          category={entry.data.category}
+          status={entry.data.reviewStatus}
+          meta={[entry.data.difficulty]}
+        />
+      ))
+    }
+  </div>
+
+  <div class="section-head">
+    <h2>Start here</h2>
+    <a href="/reviews/">All reviews →</a>
+  </div>
+  <div class="grid">
+    {
+      reviews.slice(0, 3).map((entry) => (
+        <ContentCard
+          href={`/reviews/${entry.id}/`}
+          title={entry.data.title}
+          summary={entry.data.summary}
+          category={entry.data.category}
+          status={entry.data.reviewStatus}
+          meta={[entry.data.readingTime]}
+        />
+      ))
+    }
+  </div>
+
+  <div class="section-head">
+    <h2>How to use this library</h2>
+  </div>
+  <div class="narrow">
+    <ol>
+      <li>
+        <strong>Read the framework reviews first.</strong> They give you an approach you can apply
+        to an unfamiliar specimen, which is what a rotation actually tests.
+      </li>
+      <li>
+        <strong>Then work cases cold.</strong> Each case stops before the diagnosis. Commit to a
+        differential in writing before you open the discussion.
+      </li>
+      <li>
+        <strong>Use the atlas at the scope.</strong> Every entry lists what the finding mimics, so
+        you learn the distinction rather than the isolated image.
+      </li>
+      <li>
+        <strong>Check the review status.</strong> Entries marked draft are scaffolding and should
+        not be treated as settled teaching material.
+      </li>
+    </ol>
+  </div>
+</BaseLayout>

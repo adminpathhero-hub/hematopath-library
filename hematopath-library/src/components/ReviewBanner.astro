@@ -1,0 +1,31 @@
+---
+interface Props {
+  status: 'draft' | 'in-review' | 'approved';
+  reviewers?: string[];
+}
+
+const { status, reviewers = [] } = Astro.props;
+
+const labels = {
+  draft: 'Draft — not yet faculty reviewed',
+  'in-review': 'In faculty review',
+  approved: 'Faculty approved',
+};
+---
+
+{
+  status !== 'approved' && (
+    <div class="notice">
+      <strong>{labels[status]}.</strong> This entry is scaffolding content for the site build.
+      Replace it with your own material and have a faculty member sign off before trainees rely
+      on it. Set <code>reviewStatus: approved</code> in the frontmatter once reviewed.
+    </div>
+  )
+}
+{
+  status === 'approved' && reviewers.length > 0 && (
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:28px;">
+      Reviewed by {reviewers.join(', ')}.
+    </p>
+  )
+}
